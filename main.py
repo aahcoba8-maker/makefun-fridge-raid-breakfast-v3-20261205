@@ -29,7 +29,7 @@ STEPS = [
     (1, "Put the kettle on to boil. Stir the paprika into the oil and grate the cheddar."),
     (1, "Toast the bread and oats in a dry pan over medium-high heat until golden and crisp, then tip onto a plate."),
     (6, "Put the eggs in the same pan, cover with the boiling water and a pinch of salt, and simmer 6 minutes for jammy yolks. Meanwhile, spread the yogurt thickly over the toast."),
-    (1, "Drain the eggs, cool under cold running water, peel, and halve them."),
+    (1, "Drain the eggs, shock in cold water, peel, and halve them."),
     (1, "Lay the egg halves on the yogurt, scatter the oats and cheddar over the top, drizzle with the paprika oil, and serve."),
 ]
 
@@ -58,8 +58,16 @@ def build_entry() -> str:
     return text
 
 
+def validate_entry(text: str) -> None:
+    """Final gate right before any file is written: refuse bad output."""
+    assert 1 <= len(text) <= MAX_CHARS, f"entry is {len(text)} chars, must be 1-{MAX_CHARS}"
+    assert "Protein:" in text, "entry is missing its protein line"
+    assert "Ingredients" in text and "Steps" in text, "entry is missing a section"
+
+
 def main() -> None:
     text = build_entry()
+    validate_entry(text)
     destinations = [Path("/output/entry.txt")]
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if out_dir:
